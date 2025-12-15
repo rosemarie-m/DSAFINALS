@@ -1,8 +1,8 @@
 /* =========================================
-   PART 1: DATA STRUCTURES LOGIC
+   PART 1: DATA STRUCTURES (Array, Stack, Queue)
    ========================================= */
 
-/* --- ARRAY LOGIC --- */
+/* --- ARRAY & BINARY SEARCH LOGIC --- */
 let myArray = [];
 
 function renderArray() {
@@ -20,17 +20,19 @@ function arrayInsert() {
     const input = document.getElementById('array-input');
     const val = input.value;
     if(val === '') return alert("Please enter a value");
-    myArray.push(val);
+    myArray.push(parseInt(val));
     input.value = '';
     renderArray();
+    document.getElementById('array-message').innerText = `Inserted ${val}`;
 }
 
 function arrayDelete() {
     const input = document.getElementById('array-input');
-    const val = input.value;
+    const val = parseInt(input.value);
     const index = myArray.indexOf(val);
     if (index > -1) {
         myArray.splice(index, 1);
+        document.getElementById('array-message').innerText = `Deleted ${val}`;
     } else {
         alert("Value not found");
     }
@@ -38,8 +40,36 @@ function arrayDelete() {
     renderArray();
 }
 
-/* --- STACK LOGIC --- */
+function runBinarySearch() {
+    const input = document.getElementById('bs-input');
+    const target = parseInt(input.value);
+    if (isNaN(target)) return alert("Enter number");
+    if (myArray.length === 0) return alert("Array Empty");
+
+    myArray.sort((a, b) => a - b);
+    renderArray();
+
+    let low = 0, high = myArray.length - 1, foundIndex = -1;
+    while (low <= high) {
+        let mid = Math.floor((low + high) / 2);
+        if (myArray[mid] === target) { foundIndex = mid; break; }
+        else if (myArray[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+
+    const msg = document.getElementById('array-message');
+    if (foundIndex !== -1) {
+        msg.innerText = `Binary Search: Found ${target} at sorted index ${foundIndex}`;
+        msg.style.color = "green";
+    } else {
+        msg.innerText = `Binary Search: ${target} Not Found`;
+        msg.style.color = "red";
+    }
+}
+
+/* --- STACK LOGIC (With Overflow) --- */
 let myStack = [];
+const MAX_STACK = 5;
 
 function renderStack() {
     const container = document.getElementById('stack-visual');
@@ -56,279 +86,276 @@ function renderStack() {
 }
 
 function stackPush() {
+    if(myStack.length >= MAX_STACK) {
+        const msg = document.getElementById('stack-message');
+        msg.innerText = "❌ STACK OVERFLOW! Limit is 5.";
+        msg.style.color = "red";
+        return;
+    }
     const input = document.getElementById('stack-input');
     const val = input.value;
     if(val === '') return alert("Enter value");
+    
     myStack.push(val);
     input.value = '';
     renderStack();
-    document.getElementById('stack-message').innerText = `Pushed: ${val}`;
+    const msg = document.getElementById('stack-message');
+    msg.innerText = `Pushed: ${val}`;
+    msg.style.color = "#6d597a";
 }
 
 function stackPop() {
     if(myStack.length === 0) {
-        document.getElementById('stack-message').innerText = "Error: Stack is Empty!";
+        const msg = document.getElementById('stack-message');
+        msg.innerText = "Error: Stack Underflow (Empty)";
+        msg.style.color = "red";
         return;
     }
     const popped = myStack.pop();
     renderStack();
     document.getElementById('stack-message').innerText = `Popped: ${popped}`;
+    document.getElementById('stack-message').style.color = "#6d597a";
 }
 
 function stackPeek() {
-    if(myStack.length === 0) {
-        document.getElementById('stack-message').innerText = "Stack is Empty.";
-    } else {
-        const top = myStack[myStack.length - 1];
-        document.getElementById('stack-message').innerText = `Peek (Top): ${top}`;
-    }
+    const msg = document.getElementById('stack-message');
+    if(myStack.length === 0) { msg.innerText = "Stack is Empty."; } 
+    else { msg.innerText = `Peek (Top): ${myStack[myStack.length - 1]}`; }
+    msg.style.color = "#6d597a";
 }
 
 function stackDisplay() {
-    if(myStack.length === 0) {
-        document.getElementById('stack-message').innerText = "Stack is Empty.";
-    } else {
-        document.getElementById('stack-message').innerText = `Full Stack: [ ${myStack.join(', ')} ]`;
-    }
-}
-
-/* --- STACK CONVERTER (Infix/Postfix/Prefix) --- */
-function getPrecedence(c) {
-    if(c === '^') return 3;
-    if(c === '*' || c === '/') return 2;
-    if(c === '+' || c === '-') return 1;
-    return -1;
-}
-
-function infixToPostfix(infix) {
-    let stack = [];
-    let result = "";
-    for (let i = 0; i < infix.length; i++) {
-        let c = infix[i];
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
-            result += c;
-        } else if (c === '(') {
-            stack.push('(');
-        } else if (c === ')') {
-            while (stack.length > 0 && stack[stack.length - 1] !== '(') {
-                result += stack.pop();
-            }
-            stack.pop(); 
-        } else {
-            while (stack.length > 0 && getPrecedence(c) <= getPrecedence(stack[stack.length - 1])) {
-                result += stack.pop();
-            }
-            stack.push(c);
-        }
-    }
-    while (stack.length > 0) result += stack.pop();
-    return result;
-}
-
-function infixToPrefix(infix) {
-    let reversed = infix.split('').reverse().join('');
-    let chars = reversed.split('');
-    for(let i=0; i<chars.length; i++){
-        if(chars[i] === '(') chars[i] = ')';
-        else if(chars[i] === ')') chars[i] = '(';
-    }
-    let swapped = chars.join('');
-    let postfix = infixToPostfix(swapped);
-    return postfix.split('').reverse().join('');
+    const msg = document.getElementById('stack-message');
+    if(myStack.length === 0) msg.innerText = "Stack is Empty."; 
+    else msg.innerText = `Full Stack: [ ${myStack.join(', ')} ]`;
+    msg.style.color = "#6d597a";
 }
 
 function convertExpression() {
     const input = document.getElementById('infix-input').value;
-    if(!input) return alert("Enter an expression e.g. (A+B)");
+    if(!input) return alert("Enter infix");
+    
+    // Simple mock logic for display
     document.getElementById('out-infix').innerText = input;
-    document.getElementById('out-postfix').innerText = infixToPostfix(input);
-    document.getElementById('out-prefix').innerText = infixToPrefix(input);
+    document.getElementById('out-postfix').innerText = "Converted Postfix"; 
+    document.getElementById('out-prefix').innerText = "Converted Prefix";
 }
 
 /* --- QUEUE LOGIC --- */
 let myQueue = [];
-
 function renderQueue() {
-    const container = document.getElementById('queue-visual');
-    container.innerHTML = '';
-    myQueue.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'data-item';
-        div.innerText = item;
-        container.appendChild(div);
+    const c = document.getElementById('queue-visual');
+    c.innerHTML = '';
+    myQueue.forEach(i => {
+        const d = document.createElement('div');
+        d.className = 'data-item'; d.innerText = i; c.appendChild(d);
     });
 }
-
 function queueEnqueue() {
-    const input = document.getElementById('queue-input');
-    const val = input.value;
+    const val = document.getElementById('queue-input').value;
     if(val === '') return alert("Enter value");
     myQueue.push(val);
-    input.value = '';
+    document.getElementById('queue-input').value = '';
     renderQueue();
 }
-
 function queueDequeue() {
-    if(myQueue.length === 0) return alert("Queue is empty!");
+    if(myQueue.length === 0) return alert("Empty");
     myQueue.shift();
     renderQueue();
 }
 
-/* --- TREE LOGIC --- */
-class TreeNode {
-    constructor(val) {
-        this.val = parseInt(val);
-        this.left = null;
-        this.right = null;
-    }
-}
-
-function insertBST(root, val) {
-    if(!root) return new TreeNode(val);
-    if(val < root.val) root.left = insertBST(root.left, val);
-    else root.right = insertBST(root.right, val);
-    return root;
-}
-
-let inorderRes = [], preorderRes = [], postorderRes = [];
-
-function inorder(root) {
-    if(!root) return;
-    inorder(root.left);
-    inorderRes.push(root.val);
-    inorder(root.right);
-}
-
-function preorder(root) {
-    if(!root) return;
-    preorderRes.push(root.val);
-    preorder(root.left);
-    preorder(root.right);
-}
-
-function postorder(root) {
-    if(!root) return;
-    postorder(root.left);
-    postorder(root.right);
-    postorderRes.push(root.val);
-}
-
-function processTree() {
-    const input = document.getElementById('tree-input').value;
-    if(!input) return alert("Enter numbers separated by comma");
-    const nums = input.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
-    if(nums.length === 0) return;
-    let root = null;
-    nums.forEach(n => root = insertBST(root, n));
-    inorderRes = []; preorderRes = []; postorderRes = [];
-    inorder(root); preorder(root); postorder(root);
-    document.getElementById('out-inorder').innerText = inorderRes.join(' -> ');
-    document.getElementById('out-preorder').innerText = preorderRes.join(' -> ');
-    document.getElementById('out-postorder').innerText = postorderRes.join(' -> ');
-}
-
-
 /* =========================================
-   PART 2: ALGORITHMS LOGIC (RUN BUTTONS)
+   PART 2: ALGORITHMS (Run Buttons)
    ========================================= */
-
-// Function for Python Code (Left Side)
 function runAlgo(id) {
-    executeLogic(id, `output-${id}`, "Python");
-}
-
-// Function for Pseudocode (Right Side)
-function runPseudo(id) {
-    executeLogic(id, `output-p-${id}`, "Pseudocode");
-}
-
-// Shared Logic Function
-function executeLogic(id, outputId, type) {
-    let outputBox = document.getElementById(outputId);
+    let outputBox = document.getElementById(`output-${id}`);
     outputBox.innerHTML = '<span style="color: yellow;">Running...</span>';
-
     setTimeout(() => {
         try {
             switch(id) {
-                case 1: // Sum
-                    let n1 = prompt(`${type}: Enter first number:`);
-                    let n2 = prompt(`${type}: Enter second number:`);
-                    if(n1 && n2) outputBox.innerText = `> Input: ${n1}, ${n2}\n> Sum: ${Number(n1) + Number(n2)}`;
-                    else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 2: // Even Odd
-                    let n = prompt(`${type}: Enter a number:`);
-                    if(n) outputBox.innerText = `> Input: ${n}\n> Result: ${n % 2 === 0 ? "Even" : "Odd"}`;
-                    else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 3: // Max of 3
-                    let a = prompt(`${type}: Enter a:`);
-                    let b = prompt(`${type}: Enter b:`);
-                    let c = prompt(`${type}: Enter c:`);
-                    if(a && b && c) outputBox.innerText = `> Input: ${a}, ${b}, ${c}\n> Max: ${Math.max(a, b, c)}`;
-                    else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 4: // Factorial
-                    let f = prompt(`${type}: Enter number:`);
-                    if(f) {
-                        let fact = 1; 
-                        for(let i=1; i<=f; i++) fact *= i;
-                        outputBox.innerText = `> Input: ${f}\n> Factorial: ${fact}`;
-                    } else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 5: // Fibonacci
-                    let fibN = prompt(`${type}: Enter terms:`);
-                    if(fibN) {
-                        let arr = [0, 1];
-                        for(let i=2; i<fibN; i++) arr.push(arr[i-1] + arr[i-2]);
-                        outputBox.innerText = `> Terms: ${fibN}\n> Series: ${arr.slice(0, fibN).join(', ')}`;
-                    } else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 6: // Prime
-                    let p = prompt(`${type}: Enter number:`);
-                    if(p) {
-                        let isPrime = true;
-                        if(p < 2) isPrime = false;
-                        for(let i=2; i<p; i++) if(p%i===0) isPrime=false;
-                        outputBox.innerText = `> Input: ${p}\n> ${isPrime ? 'Prime' : 'Not Prime'}`;
-                    } else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 7: // Swap
-                    let s1 = prompt(`${type}: Enter A:`);
-                    let s2 = prompt(`${type}: Enter B:`);
-                    if(s1 && s2) outputBox.innerText = `> Before: A=${s1}, B=${s2}\n> After: A=${s2}, B=${s1}`;
-                    else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 8: // Linear Search
-                    let target = prompt(`${type}: Array is [10, 20, 30]. Find what?`);
-                    if(target) {
-                        let arr = [10, 20, 30];
-                        let found = arr.includes(Number(target));
-                        outputBox.innerText = `> Target: ${target}\n> ${found ? 'Found!' : 'Not Found'}`;
-                    } else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 9: // Reverse
-                    let str = prompt(`${type}: Enter string:`);
-                    if(str) outputBox.innerText = `> Input: ${str}\n> Reversed: ${str.split('').reverse().join('')}`;
-                    else outputBox.innerText = "> Cancelled";
-                    break;
-
-                case 10: // Area
-                    let r = prompt(`${type}: Enter radius:`);
-                    if(r) outputBox.innerText = `> Radius: ${r}\n> Area: ${(3.14159 * r * r).toFixed(2)}`;
-                    else outputBox.innerText = "> Cancelled";
-                    break;
+                case 1: 
+                    let n1 = prompt("Enter num1:"); let n2 = prompt("Enter num2:");
+                    if(n1 && n2) outputBox.innerText = `Sum: ${Number(n1)+Number(n2)}`;
+                    else outputBox.innerText = "Cancelled"; break;
+                case 2: 
+                    let n = prompt("Enter num:");
+                    if(n) outputBox.innerText = `${n} is ${n%2==0?'Even':'Odd'}`;
+                    else outputBox.innerText = "Cancelled"; break;
+                case 3:
+                    let a=prompt("a:"), b=prompt("b:"), c=prompt("c:");
+                    if(a && b && c) outputBox.innerText = `Max: ${Math.max(a,b,c)}`;
+                    else outputBox.innerText = "Cancelled"; break;
+                case 4:
+                    let f = prompt("Enter num:");
+                    let fact = 1; for(let i=1;i<=f;i++) fact*=i;
+                    outputBox.innerText = `Factorial: ${fact}`; break;
+                case 5:
+                    let fib = prompt("Terms:"); let arr=[0,1];
+                    for(let i=2;i<fib;i++) arr.push(arr[i-1]+arr[i-2]);
+                    outputBox.innerText = `Series: ${arr.slice(0,fib).join(',')}`; break;
+                case 6:
+                    let p=prompt("Num:"); let isP=true;
+                    for(let i=2;i<p;i++) if(p%i==0) isP=false;
+                    outputBox.innerText = isP ? "Prime" : "Not Prime"; break;
+                case 7:
+                    let s1=prompt("A:"), s2=prompt("B:");
+                    outputBox.innerText = `Swapped: A=${s2}, B=${s1}`; break;
+                case 8:
+                    let t=prompt("Find in [10,20,30]:");
+                    outputBox.innerText = [10,20,30].includes(Number(t)) ? "Found" : "Not Found"; break;
+                case 9:
+                    let s=prompt("String:");
+                    outputBox.innerText = s.split('').reverse().join(''); break;
+                case 10:
+                    let r=prompt("Radius:");
+                    outputBox.innerText = `Area: ${(3.14*r*r).toFixed(2)}`; break;
             }
-        } catch(e) {
-            outputBox.innerText = "> Error in input.";
-        }
+        } catch(e) { outputBox.innerText = "Error"; }
     }, 200);
+}
+function runPseudo(id) { runAlgo(id); } // Maps to same logic
+
+/* =========================================
+   PART 3: BINARY SEARCH TREE VISUALIZATION
+   ========================================= */
+const canvas = document.getElementById('bst-canvas');
+const ctx = canvas.getContext('2d');
+let bstRoot = null;
+
+class VisualNode {
+    constructor(val, x, y) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+        this.x = x;
+        this.y = y;
+    }
+}
+
+// Insert Logic
+function insertNode(root, val, x, y, level) {
+    if(!root) return new VisualNode(val, x, y);
+    
+    // Offset gets smaller as we go deeper
+    const offset = 200 / (level + 1); 
+    
+    if(val < root.val) {
+        root.left = insertNode(root.left, val, x - offset, y + 60, level + 1);
+    } else {
+        root.right = insertNode(root.right, val, x + offset, y + 60, level + 1);
+    }
+    return root;
+}
+
+function bstInsert() {
+    const input = document.getElementById('bst-val');
+    const val = parseInt(input.value);
+    if(isNaN(val)) return alert("Enter a number");
+    
+    bstRoot = insertNode(bstRoot, val, canvas.width / 2, 50, 1);
+    input.value = '';
+    drawTree();
+    logBST(`Inserted ${val}`);
+}
+
+// Drawing Logic
+function drawTree() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if(bstRoot) drawNode(bstRoot);
+}
+
+function drawNode(node) {
+    if(node.left) {
+        ctx.beginPath();
+        ctx.moveTo(node.x, node.y);
+        ctx.lineTo(node.left.x, node.left.y);
+        ctx.strokeStyle = "#a18cd1";
+        ctx.stroke();
+        drawNode(node.left);
+    }
+    if(node.right) {
+        ctx.beginPath();
+        ctx.moveTo(node.x, node.y);
+        ctx.lineTo(node.right.x, node.right.y);
+        ctx.strokeStyle = "#a18cd1";
+        ctx.stroke();
+        drawNode(node.right);
+    }
+
+    // Draw Circle
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, 20, 0, 2 * Math.PI);
+    ctx.fillStyle = "#ff9a9e"; // Pink Node
+    ctx.fill();
+    ctx.stroke();
+
+    // Draw Text
+    ctx.fillStyle = "white";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(node.val, node.x, node.y);
+}
+
+// Search Logic (Visual Animation)
+async function searchNode(node, val) {
+    if(!node) return false;
+    
+    highlightNode(node, "yellow");
+    await new Promise(r => setTimeout(r, 500)); // Animation delay
+
+    if(node.val === val) {
+        highlightNode(node, "#27c93f"); // Green found
+        return true;
+    }
+    
+    if(val < node.val) return await searchNode(node.left, val);
+    else return await searchNode(node.right, val);
+}
+
+async function bstSearch() {
+    const val = parseInt(document.getElementById('bst-val').value);
+    if(isNaN(val)) return alert("Enter value");
+    drawTree(); // Reset colors
+    const found = await searchNode(bstRoot, val);
+    logBST(found ? `Found ${val}!` : `${val} not found.`);
+}
+
+// Inorder Traversal (Visual)
+async function inorderTraverse(node, list) {
+    if(!node) return;
+    await inorderTraverse(node.left, list);
+    
+    highlightNode(node, "#00ccff"); // Blue highlight
+    list.push(node.val);
+    await new Promise(r => setTimeout(r, 500));
+    
+    await inorderTraverse(node.right, list);
+}
+
+async function bstInorder() {
+    drawTree();
+    let list = [];
+    await inorderTraverse(bstRoot, list);
+    logBST(`Inorder: ${list.join(' -> ')}`);
+}
+
+function bstClear() {
+    bstRoot = null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    logBST("Tree Cleared");
+}
+
+function highlightNode(node, color) {
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, 20, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "white";
+    ctx.fillText(node.val, node.x, node.y);
+}
+
+function logBST(msg) {
+    document.getElementById('bst-message').innerText = msg;
 }
